@@ -1,5 +1,41 @@
 <div class="min-h-screen bg-kots-dark text-white pt-24 pb-12">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-kots-dark/80 backdrop-blur-lg border-b border-white/10 top-0 left-0">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <a routerLink="/" class="flex items-center gap-2 cursor-pointer decoration-0">
+                    <div class="flex items-center gap-2">
+                        <img src="/assets/kots-logo.png" alt="KOTS Logo" class="h-10 w-auto object-contain" />
+                        <span class="font-bold text-2xl tracking-tight text-white">KOTS<span
+                                class="text-kots-gold">.</span></span>
+                    </div>
+                </a>
+
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a routerLink="/properties" class="text-white font-medium cursor-pointer decoration-0">Locations</a>
+                    <a routerLink="/" fragment="about"
+                        class="text-gray-300 hover:text-white transition-colors duration-200 cursor-pointer decoration-0">About</a>
+                    <a routerLink="/" fragment="contact"
+                        class="text-gray-300 hover:text-white transition-colors duration-200 cursor-pointer decoration-0">Contact</a>
+
+                    @if (authService.isLoggedIn()) {
+                    <a routerLink="/dashboard"
+                        class="text-gray-300 hover:text-white transition-colors duration-200 cursor-pointer decoration-0">Dashboard</a>
+                    <button (click)="logout()"
+                        class="px-6 py-2 border border-white/20 rounded-full hover:bg-white hover:text-kots-dark transition-all duration-300 font-medium text-white">
+                        Logout
+                    </button>
+                    } @else {
+                    <a routerLink="/login"
+                        class="px-6 py-2 border border-white/20 rounded-full hover:bg-white hover:text-kots-dark transition-all duration-300 font-medium text-white decoration-0">
+                        Login
+                    </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </nav>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
         <!-- Header -->
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
             <div>
@@ -44,8 +80,10 @@
             <div
                 class="bg-white/5 rounded-2xl overflow-hidden border border-white/10 hover:border-kots-gold/50 transition-all duration-300 group">
                 <div class="aspect-video relative overflow-hidden bg-gray-800">
-                    <!-- Placeholder image since specific images might not be available, or use unit.images[0] if exists -->
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                    <img [src]="getUnitImage(unit.id)" (error)="handleImageError($event)" alt="Apartment"
+                        class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-kots-dark/90 via-kots-dark/20 to-transparent">
+                    </div>
 
                     <div class="absolute top-4 right-4 z-10">
                         @if (unit.status === 'available') {
@@ -92,10 +130,10 @@
                             <span class="text-sm text-gray-400 block">Monthly Rent</span>
                             <span class="text-xl font-bold text-kots-gold">{{ formatPrice(unit.rent_amount) }}</span>
                         </div>
-                        <a [routerLink]="['/properties', unit.id]"
-                            class="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-colors font-medium">
+                        <button (click)="handleViewDetails(unit.id)"
+                            class="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-colors font-medium cursor-pointer">
                             View Details
-                        </a>
+                        </button>
                     </div>
                 </div>
             </div>

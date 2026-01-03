@@ -22,6 +22,8 @@
             <!-- Image Gallery (Placeholder) -->
             <div class="space-y-4">
                 <div class="aspect-video bg-gray-800 rounded-2xl overflow-hidden relative">
+                    <img [src]="getUnitImage(unit.id)" (error)="handleImageError($event)" alt="{{ unit.title }}"
+                        class="w-full h-full object-cover" />
                     <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
                     <div class="absolute bottom-6 left-6">
                         <h1 class="text-3xl font-bold mb-2">{{ unit.title }}</h1>
@@ -85,10 +87,17 @@
                 }
 
                 @if (!showBookingForm && !successMessage) {
+                @if (authService.isLoggedIn()) {
                 <button (click)="toggleBookingForm()"
                     class="w-full bg-kots-gold text-kots-dark font-bold py-4 rounded-xl hover:bg-yellow-400 transition-colors shadow-lg shadow-kots-gold/20">
                     Request to Book
                 </button>
+                } @else {
+                <a routerLink="/login"
+                    class="block text-center w-full bg-white/10 text-white font-bold py-4 rounded-xl hover:bg-white/20 transition-colors border border-white/10">
+                    Login to Request Booking
+                </a>
+                }
                 } @else if (showBookingForm && !successMessage) {
                 <div class="bg-white/5 p-6 rounded-xl border border-white/10 animate-fade-in">
                     <h3 class="text-xl font-bold mb-4">Schedule Move In</h3>

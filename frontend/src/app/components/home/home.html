@@ -4,9 +4,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between h-20 items-center">
                 <div class="flex items-center gap-2">
-                    <div class="w-10 h-10 bg-kots-gold rounded-lg flex items-center justify-center">
-                        <span class="text-kots-dark font-bold text-xl">K</span>
-                    </div>
+                    <img src="/assets/kots-logo.png" alt="KOTS Logo" class="h-10 w-auto object-contain" />
                     <span class="font-bold text-2xl tracking-tight">KOTS<span class="text-kots-gold">.</span></span>
                 </div>
 
@@ -17,10 +15,19 @@
                         class="text-gray-300 hover:text-white transition-colors duration-200 cursor-pointer">About</a>
                     <a [routerLink]="['/']" fragment="contact"
                         class="text-gray-300 hover:text-white transition-colors duration-200 cursor-pointer">Contact</a>
+                    @if (authService.isLoggedIn()) {
+                    <a routerLink="/dashboard"
+                        class="text-gray-300 hover:text-white transition-colors duration-200 cursor-pointer">Dashboard</a>
+                    <button (click)="logout()"
+                        class="px-6 py-2 border border-white/20 rounded-full hover:bg-white hover:text-kots-dark transition-all duration-300 font-medium">
+                        Logout
+                    </button>
+                    } @else {
                     <a routerLink="/login"
                         class="px-6 py-2 border border-white/20 rounded-full hover:bg-white hover:text-kots-dark transition-all duration-300 font-medium">
                         Login
                     </a>
+                    }
                 </div>
 
                 <button class="md:hidden text-white" (click)="toggleMenu()">
@@ -39,10 +46,18 @@
             <a routerLink="/properties" class="block text-gray-300 hover:text-white">Locations</a>
             <a [routerLink]="['/']" fragment="about" class="block text-gray-300 hover:text-white">About</a>
             <a [routerLink]="['/']" fragment="contact" class="block text-gray-300 hover:text-white">Contact</a>
+            @if (authService.isLoggedIn()) {
+            <a routerLink="/dashboard" class="block text-gray-300 hover:text-white">Dashboard</a>
+            <button (click)="logout()"
+                class="block w-full text-center px-6 py-2 bg-kots-gold text-kots-dark rounded-full font-bold">
+                Logout
+            </button>
+            } @else {
             <a routerLink="/login"
                 class="block w-full text-center px-6 py-2 bg-kots-gold text-kots-dark rounded-full font-bold">
                 Login
             </a>
+            }
         </div>
         }
     </nav>
@@ -136,6 +151,8 @@
     <div class="py-24 bg-kots-dark">
         <div class="max-w-7xl mx-auto px-4 mb-16 flex justify-between items-end">
             <div>
+                <h2 class="text-3xl font-bold mb-2">Available Residences</h2>
+                <p class="text-gray-400">Handpicked premium stays just for you</p>
             </div>
             <a routerLink="/properties"
                 class="text-kots-gold hover:text-white transition-colors flex items-center gap-2">
@@ -157,9 +174,8 @@
             <div
                 class="bg-white/5 rounded-2xl overflow-hidden border border-white/10 hover:border-kots-gold/30 transition-all group">
                 <div class="h-64 bg-gray-700 relative overflow-hidden">
-                    <img [src]="'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?q=80&w=800&auto=format&fit=crop&random=' + unit.id"
-                        alt="Room"
-                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                    <img [src]="getUnitImage(unit.id)" (error)="handleImageError($event)" alt="Apartment"
+                        class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
                     <div
                         class="absolute top-4 right-4 bg-kots-dark/80 backdrop-blur px-3 py-1 rounded-full text-xs font-bold border border-white/10 uppercase">
                         {{ unit.status }}
@@ -191,10 +207,10 @@
                                 }}</span>
                             <span class="text-gray-500 text-sm">/month</span>
                         </div>
-                        <a [routerLink]="['/properties', unit.id]"
-                            class="px-4 py-2 bg-white text-kots-dark rounded-lg font-bold hover:bg-kots-gold transition-colors inline-block text-center decoration-0">
+                        <button (click)="handleViewDetails(unit.id)"
+                            class="px-4 py-2 bg-white text-kots-dark rounded-lg font-bold hover:bg-kots-gold transition-colors inline-block text-center decoration-0 cursor-pointer">
                             View Details
-                        </a>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -202,46 +218,126 @@
             }
         </div>
     </div>
-    <!-- About Section -->
-    <div id="about" class="py-24 bg-white/5">
+    <!-- FAQ Section -->
+    <div class="py-24 bg-kots-dark border-t border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="max-w-3xl mx-auto text-center">
-                <h2 class="text-3xl font-bold mb-6">About KOTS</h2>
-                <p class="text-gray-400 leading-relaxed text-lg">
-                    We are redefining urban living with premium, technology-enabled managed residences.
-                    Our mission is to provide a seamless rental experience where community, comfort, and convenience
-                    come
-                    together.
-                    Say goodbye to brokerage, hidden charges, and landlord hassles. Welcome to the future of living.
-                </p>
+            <div class="flex flex-col md:flex-row justify-between items-start mb-12">
+                <div>
+                    <h2 class="text-3xl font-bold mb-2">Eager to learn more about Kots?</h2>
+                    <p class="text-kots-gold text-xl font-medium">FAQs</p>
+                </div>
+                <button
+                    class="mt-4 md:mt-0 text-white hover:text-kots-gold transition-colors flex items-center gap-2 group">
+                    View all FAQs <lucide-icon [img]="ChevronRight" [size]="16"
+                        class="group-hover:translate-x-1 transition-transform"></lucide-icon>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                @for (faq of faqs; track $index) {
+                <div class="bg-white/5 rounded-xl border border-white/10 hover:border-kots-gold/30 transition-all cursor-pointer overflow-hidden"
+                    (click)="toggleFaq($index)">
+                    <div class="p-6 flex justify-between items-center">
+                        <h3 class="font-bold pr-8">{{ faq.question }}</h3>
+                        <div class="text-kots-gold flex-shrink-0">
+                            @if (faq.isOpen) {
+                            <lucide-icon [img]="Minus" [size]="20"></lucide-icon>
+                            } @else {
+                            <lucide-icon [img]="Plus" [size]="20"></lucide-icon>
+                            }
+                        </div>
+                    </div>
+                    @if (faq.isOpen) {
+                    <div class="px-6 pb-6 text-gray-400 text-sm leading-relaxed animate-fade-in">
+                        {{ faq.answer }}
+                    </div>
+                    }
+                </div>
+                }
             </div>
         </div>
     </div>
 
-    <!-- Contact Section -->
-    <div id="contact" class="py-24 bg-kots-dark border-t border-white/10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h2 class="text-3xl font-bold mb-8">Get in Touch</h2>
-            <div class="flex flex-col md:flex-row justify-center gap-8 md:gap-16">
-                <div class="flex items-center gap-3 justify-center">
-                    <div class="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center text-kots-gold">
-                        <lucide-icon name="phone" [size]="20"></lucide-icon>
+    <!-- Footer -->
+    <footer id="contact" class="bg-black py-20 border-t border-white/10 text-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+                <!-- Brand -->
+                <div class="col-span-1 md:col-span-1">
+                    <div class="flex items-center gap-2 mb-6">
+                        <img src="/assets/kots-logo.png" alt="KOTS Logo" class="h-10 w-auto object-contain" />
+                        <span class="font-bold text-2xl tracking-tight">KOTS<span class="text-kots-gold">.</span></span>
                     </div>
-                    <span class="text-gray-300">+91 80 1234 5678</span>
+                    <p class="text-gray-400 mb-6">Your go-to source for real estate and lifestyle</p>
+                    <div class="flex gap-4">
+                        <a href="#"
+                            class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-kots-gold hover:text-kots-dark transition-all">
+                            <lucide-icon [img]="Instagram" [size]="18"></lucide-icon>
+                        </a>
+                        <a href="#"
+                            class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-kots-gold hover:text-kots-dark transition-all">
+                            <lucide-icon [img]="Facebook" [size]="18"></lucide-icon>
+                        </a>
+                        <a href="#"
+                            class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-kots-gold hover:text-kots-dark transition-all">
+                            <lucide-icon [img]="Twitter" [size]="18"></lucide-icon>
+                        </a>
+                    </div>
                 </div>
-                <div class="flex items-center gap-3 justify-center">
-                    <div class="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center text-kots-gold">
-                        <lucide-icon name="mail" [size]="20"></lucide-icon>
-                    </div>
-                    <span class="text-gray-300">hello@kots.com</span>
+
+                <!-- Company Info -->
+                <div class="col-span-1 md:col-span-1">
+                    <h3 class="text-white font-bold mb-6 text-lg">Company</h3>
+                    <ul class="space-y-3 text-gray-400">
+                        <li>Kots Renting Private Limited</li>
+                        <li>Kots Daily Services Private Limited</li>
+                    </ul>
                 </div>
-                <div class="flex items-center gap-3 justify-center">
-                    <div class="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center text-kots-gold">
-                        <lucide-icon name="map-pin" [size]="20"></lucide-icon>
+
+                <!-- Address -->
+                <div class="col-span-1 md:col-span-1">
+                    <h3 class="text-white font-bold mb-6 text-lg">Office</h3>
+                    <div class="flex gap-3 text-gray-400 mb-4">
+                        <lucide-icon [img]="MapPin" [size]="18" class="text-kots-gold flex-shrink-0 mt-1"></lucide-icon>
+                        <p>
+                            #118, Ground Floor Niel Rao Towers<br>
+                            3rd Main EPIP Zone Whitefield Rd<br>
+                            Bengaluru, India 560066
+                        </p>
                     </div>
-                    <span class="text-gray-300">Indiranagar, Bangalore</span>
+                </div>
+
+                <!-- Contact -->
+                <div class="col-span-1 md:col-span-1">
+                    <h3 class="text-white font-bold mb-6 text-lg">Contact Us</h3>
+                    <ul class="space-y-4">
+                        <li>
+                            <a href="tel:8550880555"
+                                class="flex items-center gap-3 text-gray-400 hover:text-white transition-colors">
+                                <lucide-icon [img]="Phone" [size]="18" class="text-kots-gold"></lucide-icon>
+                                8550880555
+                            </a>
+                        </li>
+                        <li>
+                            <a href="mailto:hello@kots.world"
+                                class="flex items-center gap-3 text-gray-400 hover:text-white transition-colors">
+                                <lucide-icon [img]="Mail" [size]="18" class="text-kots-gold"></lucide-icon>
+                                hello@kots.world
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div
+                class="border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center text-gray-500 text-xs">
+                <p>&copy; 2024 Kots Renting Pvt Ltd. All rights reserved.</p>
+                <div class="flex gap-6 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-white transition-colors">Privacy Policy</a>
+                    <a href="#" class="hover:text-white transition-colors">Terms of Service</a>
+                    <a href="#" class="hover:text-white transition-colors">Cookie Policy</a>
                 </div>
             </div>
         </div>
-    </div>
+    </footer>
 </div>
