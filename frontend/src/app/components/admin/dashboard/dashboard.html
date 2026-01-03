@@ -1,0 +1,222 @@
+<div class="min-h-screen bg-kots-dark text-white">
+    <!-- Admin Navigation -->
+    <nav class="bg-gray-900 border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2">
+                    <div class="w-10 h-10 bg-kots-gold rounded-lg flex items-center justify-center">
+                        <span class="text-kots-dark font-bold text-xl">K</span>
+                    </div>
+                    <span class="font-bold text-2xl tracking-tight">KOTS<span class="text-kots-gold">.</span> <span
+                            class="text-xs align-top font-normal bg-red-600/20 text-red-500 px-2 py-0.5 rounded-full ml-1 border border-red-500/20">ADMIN</span></span>
+                </div>
+                <div class="flex items-center gap-4">
+                    @if (user) {
+                    <span class="text-gray-300">{{ user.name }} (Admin)</span>
+                    }
+                    <button (click)="logout()"
+                        class="px-4 py-2 bg-red-600/10 text-red-500 border border-red-600/20 rounded-lg hover:bg-red-600 hover:text-white transition-all">
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Admin Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex justify-between items-center mb-8">
+            <h1 class="text-3xl font-bold">Dashboard Overview</h1>
+            <button (click)="openAddUnitModal()"
+                class="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 rounded-lg font-medium transition-colors">
+                <lucide-icon [img]="Plus" [size]="18"></lucide-icon> New Unit
+            </button>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+            <div class="bg-white/5 p-6 rounded-xl border border-white/10 hover:border-red-500/30 transition-colors">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="p-2 bg-blue-500/10 rounded-lg text-blue-400">
+                        <lucide-icon [img]="Building" [size]="24"></lucide-icon>
+                    </div>
+                </div>
+                <h3 class="text-3xl font-bold mb-1">{{ totalProperties }}</h3>
+                <p class="text-gray-400 text-sm">Total Properties</p>
+            </div>
+
+            <div class="bg-white/5 p-6 rounded-xl border border-white/10 hover:border-red-500/30 transition-colors">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="p-2 bg-green-500/10 rounded-lg text-green-400">
+                        <lucide-icon [img]="Users" [size]="24"></lucide-icon>
+                    </div>
+                </div>
+                <h3 class="text-3xl font-bold mb-1">{{ activeTenants }}</h3>
+                <p class="text-gray-400 text-sm">Active Tenants</p>
+            </div>
+
+            <div class="bg-white/5 p-6 rounded-xl border border-white/10 hover:border-red-500/30 transition-colors">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="p-2 bg-yellow-500/10 rounded-lg text-yellow-400">
+                        <lucide-icon [img]="Calendar" [size]="24"></lucide-icon>
+                    </div>
+                    @if (pendingRequests > 0) {
+                    <span class="text-xs font-bold bg-red-500/20 text-red-400 px-2 py-1 rounded">Action Needed</span>
+                    }
+                </div>
+                <h3 class="text-3xl font-bold mb-1">{{ pendingRequests }}</h3>
+                <p class="text-gray-400 text-sm">Pending Requests</p>
+            </div>
+
+            <div class="bg-white/5 p-6 rounded-xl border border-white/10 hover:border-red-500/30 transition-colors">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="p-2 bg-purple-500/10 rounded-lg text-purple-400">
+                        <lucide-icon [img]="DollarSign" [size]="24"></lucide-icon>
+                    </div>
+                </div>
+                <h3 class="text-3xl font-bold mb-1">{{ monthlyRevenue | currency:'INR':'symbol':'1.0-0' }}</h3>
+                <p class="text-gray-400 text-sm">Monthly Revenue</p>
+            </div>
+        </div>
+
+        <!-- Recent Activity Section -->
+        <div class="bg-white/5 rounded-xl border border-white/10 overflow-hidden">
+            <div class="p-6 border-b border-white/10 flex justify-between items-center">
+                <h2 class="text-xl font-bold">Recent Bookings</h2>
+                <button class="text-sm text-red-400 hover:text-red-300 font-medium">View All</button>
+            </div>
+            <div class="p-6">
+                <table class="w-full text-left text-gray-400">
+                    <thead class="text-xs uppercase bg-white/5 text-gray-300">
+                        <tr>
+                            <th class="px-4 py-3 rounded-l-lg">Tenant</th>
+                            <th class="px-4 py-3">Property</th>
+                            <th class="px-4 py-3">Status</th>
+                            <th class="px-4 py-3">Date</th>
+                            <th class="px-4 py-3 rounded-r-lg">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-white/5">
+                        @for (booking of recentBookings; track booking.id) {
+                        <tr class="hover:bg-white/5 transition-colors">
+                            <td class="px-4 py-4 font-medium text-white">{{ booking.user_name }}</td>
+                            <td class="px-4 py-4">{{ booking.tower_name }} Unit {{ booking.unit_number }}</td>
+                            <td class="px-4 py-4">
+                                @if (booking.status === 'pending') {
+                                <span
+                                    class="bg-yellow-500/20 text-yellow-400 px-2 py-1 rounded text-xs font-bold">PENDING</span>
+                                } @else if (booking.status === 'approved') {
+                                <span
+                                    class="bg-green-500/20 text-green-400 px-2 py-1 rounded text-xs font-bold">CONFIRMED</span>
+                                } @else if (booking.status === 'rejected') {
+                                <span
+                                    class="bg-red-500/20 text-red-400 px-2 py-1 rounded text-xs font-bold">REJECTED</span>
+                                } @else {
+                                <span class="bg-gray-500/20 text-gray-400 px-2 py-1 rounded text-xs font-bold">{{
+                                    booking.status | uppercase }}</span>
+                                }
+                            </td>
+                            <td class="px-4 py-4">{{ booking.requested_move_in_date | date:'mediumDate' }}</td>
+                            <td class="px-4 py-4 text-white">
+                                @if (booking.status === 'pending') {
+                                <button (click)="approveBooking(booking.id)"
+                                    class="text-green-400 hover:text-green-300 mr-3 font-medium">Approve</button>
+                                <button (click)="rejectBooking(booking.id)"
+                                    class="text-red-400 hover:text-red-300 font-medium">Reject</button>
+                                } @else {
+                                <span class="text-gray-500 text-sm">Processed</span>
+                                }
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Unit Modal -->
+    @if (showAddUnitModal) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div
+            class="bg-gray-900 border border-white/10 rounded-2xl w-full max-w-3xl p-8 relative overflow-y-auto max-h-[90vh]">
+            <button (click)="closeAddUnitModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white">
+                <lucide-icon [img]="X" [size]="24"></lucide-icon>
+            </button>
+            <h2 class="text-2xl font-bold mb-6">Add New Unit</h2>
+            <form (ngSubmit)="submitNewUnit()">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Tower</label>
+                        <select [(ngModel)]="newUnit.tower_id" name="tower_id"
+                            class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-red-500">
+                            @for (tower of towers; track tower.id) {
+                            <option [value]="tower.id" class="text-black">{{ tower.name }}</option>
+                            }
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Unit Number</label>
+                        <input [(ngModel)]="newUnit.unit_number" name="unit_number" type="text"
+                            class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-red-500"
+                            placeholder="e.g. 505" required />
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Floor</label>
+                        <input [(ngModel)]="newUnit.floor" name="floor" type="number"
+                            class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-red-500"
+                            required />
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Rent (INR)</label>
+                        <input [(ngModel)]="newUnit.rent_amount" name="rent_amount" type="number"
+                            class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-red-500"
+                            placeholder="Monthly rent" required />
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Bedrooms</label>
+                        <input [(ngModel)]="newUnit.bedrooms" name="bedrooms" type="number"
+                            class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-red-500"
+                            required />
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Bathrooms</label>
+                        <input [(ngModel)]="newUnit.bathrooms" name="bathrooms" type="number"
+                            class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-red-500"
+                            required />
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Size (SqFt)</label>
+                        <input [(ngModel)]="newUnit.size_sqft" name="size_sqft" type="number"
+                            class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-red-500"
+                            required />
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Status</label>
+                        <select [(ngModel)]="newUnit.status" name="status"
+                            class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-red-500">
+                            <option value="available" class="text-black">Available</option>
+                            <option value="booked" class="text-black">Booked</option>
+                            <option value="occupied" class="text-black">Occupied</option>
+                            <option value="maintenance" class="text-black">Maintenance</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mb-8">
+                    <label class="block text-sm text-gray-400 mb-2">Description</label>
+                    <textarea [(ngModel)]="newUnit.description" name="description" rows="3"
+                        class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-red-500"
+                        placeholder="Unit description..."></textarea>
+                </div>
+                <div class="flex justify-end gap-4">
+                    <button type="button" (click)="closeAddUnitModal()"
+                        class="px-6 py-3 rounded-lg border border-white/10 hover:bg-white/5 text-gray-300 transition-colors">Cancel</button>
+                    <button type="submit"
+                        class="px-6 py-3 rounded-lg bg-red-600 text-white font-bold hover:bg-red-700 transition-colors">Create
+                        Unit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    }
+</div>

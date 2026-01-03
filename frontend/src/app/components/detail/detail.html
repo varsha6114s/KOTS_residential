@@ -1,0 +1,124 @@
+<div class="min-h-screen bg-kots-dark text-white pt-24 pb-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <a routerLink="/properties"
+            class="inline-flex items-center text-gray-400 hover:text-white mb-8 transition-colors">
+            <lucide-icon [img]="ArrowLeft" [size]="16" class="mr-2"></lucide-icon> Back to Listing
+        </a>
+
+        @if (loading) {
+        <div class="flex justify-center py-20">
+            <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-kots-gold"></div>
+        </div>
+        } @else if (error) {
+        <div class="bg-red-500/10 border border-red-500/50 text-red-500 p-8 rounded-2xl text-center">
+            <h2 class="text-2xl font-bold mb-2">Error</h2>
+            <p>{{ error }}</p>
+            <a routerLink="/properties"
+                class="inline-block mt-4 px-6 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-white transition-colors">Return
+                to Properties</a>
+        </div>
+        } @else if (unit) {
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+            <!-- Image Gallery (Placeholder) -->
+            <div class="space-y-4">
+                <div class="aspect-video bg-gray-800 rounded-2xl overflow-hidden relative">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                    <div class="absolute bottom-6 left-6">
+                        <h1 class="text-3xl font-bold mb-2">{{ unit.title }}</h1>
+                        <div class="flex items-center text-gray-300">
+                            <lucide-icon [img]="MapPin" [size]="18" class="mr-2 text-kots-gold"></lucide-icon>
+                            {{ unit.address }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info -->
+            <div>
+                <div class="flex justify-between items-start mb-8">
+                    <div>
+                        <span class="text-gray-400 text-sm block mb-1">Monthly Rent</span>
+                        <div class="text-4xl font-bold text-kots-gold">{{ formatPrice(unit.rent_amount) }}</div>
+                    </div>
+                    @if (unit.status === 'available') {
+                    <span
+                        class="px-4 py-2 bg-green-500/20 text-green-400 rounded-full text-sm font-bold border border-green-500/20 flex items-center gap-2">
+                        <lucide-icon [img]="CheckCircle" [size]="16"></lucide-icon> AVAILABLE
+                    </span>
+                    } @else {
+                    <span
+                        class="px-4 py-2 bg-red-500/20 text-red-400 rounded-full text-sm font-bold border border-red-500/20">
+                        {{ unit.status | uppercase }}
+                    </span>
+                    }
+                </div>
+
+                <div class="grid grid-cols-3 gap-4 mb-8">
+                    <div class="text-center p-4 bg-white/5 rounded-xl border border-white/5">
+                        <lucide-icon [img]="BedDouble" [size]="24" class="mx-auto mb-2 text-kots-gold"></lucide-icon>
+                        <span class="block text-xl font-bold">{{ unit.bedrooms }}</span>
+                        <span class="text-sm text-gray-400">Bedrooms</span>
+                    </div>
+                    <div class="text-center p-4 bg-white/5 rounded-xl border border-white/5">
+                        <lucide-icon [img]="Bath" [size]="24" class="mx-auto mb-2 text-kots-gold"></lucide-icon>
+                        <span class="block text-xl font-bold">{{ unit.bathrooms }}</span>
+                        <span class="text-sm text-gray-400">Bathrooms</span>
+                    </div>
+                    <div class="text-center p-4 bg-white/5 rounded-xl border border-white/5">
+                        <lucide-icon [img]="Ruler" [size]="24" class="mx-auto mb-2 text-kots-gold"></lucide-icon>
+                        <span class="block text-xl font-bold">{{ unit.size_sqft }}</span>
+                        <span class="text-sm text-gray-400">Sq Ft</span>
+                    </div>
+                </div>
+
+                <div class="prose prose-invert mb-8">
+                    <h3 class="text-xl font-bold text-white mb-4">About this home</h3>
+                    <p class="text-gray-400 leading-relaxed">{{ unit.description }}</p>
+                </div>
+
+                <!-- Booking Section -->
+                @if (unit.status === 'available') {
+                @if (successMessage) {
+                <div class="bg-green-500/10 border border-green-500/50 text-green-400 p-4 rounded-xl mb-6">
+                    {{ successMessage }}
+                </div>
+                }
+
+                @if (!showBookingForm && !successMessage) {
+                <button (click)="toggleBookingForm()"
+                    class="w-full bg-kots-gold text-kots-dark font-bold py-4 rounded-xl hover:bg-yellow-400 transition-colors shadow-lg shadow-kots-gold/20">
+                    Request to Book
+                </button>
+                } @else if (showBookingForm && !successMessage) {
+                <div class="bg-white/5 p-6 rounded-xl border border-white/10 animate-fade-in">
+                    <h3 class="text-xl font-bold mb-4">Schedule Move In</h3>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-400 mb-2">Preferred Move-in Date</label>
+                        <div class="relative">
+                            <lucide-icon [img]="Calendar" [size]="18"
+                                class="absolute left-3 top-3 text-gray-500"></lucide-icon>
+                            <input type="date" [(ngModel)]="moveInDate"
+                                class="w-full bg-black/20 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-white focus:outline-none focus:border-kots-gold transition-colors" />
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <button (click)="toggleBookingForm()"
+                            class="flex-1 py-3 bg-white/10 text-white rounded-xl hover:bg-white/20 transition-colors">
+                            Cancel
+                        </button>
+                        <button (click)="submitBooking()" [disabled]="!moveInDate || bookingLoading"
+                            class="flex-1 py-3 bg-kots-gold text-kots-dark font-bold rounded-xl hover:bg-yellow-400 transition-colors disabled:opacity-50">
+                            {{ bookingLoading ? 'Submitting...' : 'Submit Request' }}
+                        </button>
+                    </div>
+                    @if (error) {
+                    <div class="mt-4 text-red-500 text-sm">{{ error }}</div>
+                    }
+                </div>
+                }
+                }
+            </div>
+        </div>
+        }
+    </div>
+</div>

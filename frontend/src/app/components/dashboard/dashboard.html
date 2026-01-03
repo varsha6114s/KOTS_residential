@@ -1,0 +1,217 @@
+<div class="min-h-screen bg-kots-dark text-white">
+    <nav class="bg-kots-dark/80 backdrop-blur-lg border-b border-white/10 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2">
+                    <div class="w-10 h-10 bg-kots-gold rounded-lg flex items-center justify-center">
+                        <span class="text-kots-dark font-bold text-xl">K</span>
+                    </div>
+                    <span class="font-bold text-2xl tracking-tight">KOTS<span class="text-kots-gold">.</span></span>
+                </div>
+                <div class="flex items-center gap-4">
+                    @if (user) {
+                    <span class="text-gray-300">Hello, {{ user.name }}</span>
+                    }
+                    <button (click)="logout()"
+                        class="px-4 py-2 bg-white/10 rounded-lg hover:bg-white/20 transition-colors">
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <!-- My Bookings Section -->
+        @if (myBookings.length > 0) {
+        <div class="mb-12 animate-fade-in">
+            <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
+                <lucide-icon [img]="Calendar" [size]="24" class="text-kots-gold"></lucide-icon>
+                My Bookings & Approved Amenities
+            </h2>
+            <div class="grid gap-4">
+                @for (booking of myBookings; track booking.id) {
+                <div
+                    class="bg-white/5 border border-white/10 rounded-xl p-6 flex items-center justify-between hover:border-kots-gold/30 transition-all">
+                    <div class="flex items-center gap-6">
+                        <div class="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center text-white">
+                            <lucide-icon [img]="Home" [size]="24"></lucide-icon>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">
+                                {{ booking.tower_name }} {{ booking.unit_number }}
+                            </h3>
+                            <div class="flex items-center gap-4 text-sm text-gray-400 mt-1">
+                                <span class="flex items-center gap-1">
+                                    <lucide-icon [img]="Calendar" [size]="14"></lucide-icon>
+                                    Move-in: {{ booking.requested_move_in_date }}
+                                </span>
+                                <span class="flex items-center gap-1">
+                                    <lucide-icon [img]="CheckCircle" [size]="14"></lucide-icon>
+                                    Status: <span [class.text-yellow-400]="booking.status === 'pending'"
+                                        [class.text-green-400]="booking.status === 'approved'"
+                                        [class.text-red-400]="booking.status === 'rejected'"
+                                        class="capitalize font-bold ml-1">{{ booking.status }}</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                }
+            </div>
+        </div>
+        }
+
+        <!-- Building Amenities Section -->
+        <div class="mb-12">
+            <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
+                <lucide-icon [img]="Zap" [size]="24" class="text-kots-gold"></lucide-icon>
+                Building Amenities
+            </h2>
+
+            @if (amenities.length === 0) {
+            <div class="text-gray-400 bg-white/5 p-6 rounded-xl text-center border border-white/10">Loading community
+                amenities...</div>
+            } @else {
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                @for (amenity of amenities; track amenity.id) {
+                <div
+                    class="bg-white/5 border border-white/10 rounded-xl p-6 hover:border-kots-gold/30 transition-colors group">
+                    <div class="flex justify-between items-start mb-4">
+                        <div
+                            class="p-3 bg-kots-gold/10 rounded-xl text-kots-gold group-hover:bg-kots-gold group-hover:text-kots-dark transition-colors">
+                            <lucide-icon [img]="Shield" [size]="24"></lucide-icon>
+                        </div>
+                        <span class="text-xs font-bold px-2 py-1 bg-white/10 rounded-full text-gray-300">
+                            {{ amenity.availability_hours }}
+                        </span>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">{{ amenity.name }}</h3>
+                    <p class="text-sm text-gray-400 leading-relaxed">
+                        {{ amenity.description || 'Premium facility available for all residents.' }}
+                    </p>
+                </div>
+                }
+            </div>
+            }
+        </div>
+
+        <h1 class="text-4xl font-bold mb-8">Find Your Home</h1>
+
+        <!-- Search Bar -->
+        <div class="relative max-w-2xl mb-12">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                <lucide-icon [img]="Search" [size]="20"></lucide-icon>
+            </div>
+            <input type="text" [(ngModel)]="searchTerm" (ngModelChange)="applyFilters()"
+                class="block w-full pl-10 pr-3 py-4 border border-white/10 rounded-xl leading-5 bg-white/5 text-white placeholder-gray-400 focus:outline-none focus:bg-white/10 focus:border-kots-gold transition-colors sm:text-sm"
+                placeholder="Search by location (e.g. Koramangala) or name..." />
+        </div>
+
+        <!-- Units Grid -->
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            @if (loading) {
+            <div class="col-span-full flex justify-center py-20">
+                <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-kots-gold"></div>
+            </div>
+            } @else if (filteredUnits.length === 0) {
+            <div class="col-span-full text-center py-20 text-gray-400">
+                <p>No residences found matching your criteria.</p>
+            </div>
+            } @else {
+            @for (unit of filteredUnits; track unit.id) {
+            <div
+                class="bg-white/5 rounded-2xl overflow-hidden border border-white/10 hover:border-kots-gold/30 transition-all group">
+                <div class="h-64 bg-gray-700 relative overflow-hidden">
+                    <img [src]="'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?q=80&w=800&auto=format&fit=crop&random=' + unit.id"
+                        alt="Room"
+                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                    <div class="absolute top-4 right-4 bg-kots-dark/80 backdrop-blur px-3 py-1 rounded-full text-xs font-bold border border-white/10 uppercase"
+                        [class.text-green-400]="unit.status === 'available'"
+                        [class.text-red-400]="unit.status !== 'available'">
+                        {{ unit.status }}
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center gap-2 text-gray-400 mb-2 text-sm">
+                        <lucide-icon [img]="MapPin" [size]="14"></lucide-icon>
+                        <span>{{ unit.address || 'Location Verified' }}</span>
+                    </div>
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 class="text-xl font-bold">{{ unit.title || ('Unit ' + unit.unit_number) }}</h3>
+                    </div>
+
+                    <div class="flex gap-4 mb-6">
+                        <div
+                            class="flex items-center gap-1 text-sm bg-white/5 px-3 py-1 rounded-full border border-white/5">
+                            <lucide-icon [img]="BedDouble" [size]="12"></lucide-icon> {{ unit.bedrooms }} Bed
+                        </div>
+                        <div
+                            class="flex items-center gap-1 text-sm bg-white/5 px-3 py-1 rounded-full border border-white/5">
+                            <lucide-icon [img]="Bath" [size]="12"></lucide-icon> {{ unit.bathrooms }} Bath
+                        </div>
+                        <div
+                            class="flex items-center gap-1 text-sm bg-white/5 px-3 py-1 rounded-full border border-white/5">
+                            <lucide-icon [img]="Ruler" [size]="12"></lucide-icon> {{ unit.size_sqft }} sqft
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center pt-4 border-t border-white/10">
+                        <div>
+                            <span class="text-2xl font-bold text-kots-gold">{{ unit.rent_amount |
+                                currency:'INR':'symbol':'1.0-0'
+                                }}</span>
+                            <span class="text-gray-500 text-sm">/month</span>
+                        </div>
+
+                        <div class="flex gap-2">
+                            <a [routerLink]="['/properties', unit.id]"
+                                class="px-3 py-2 bg-white/10 text-white rounded-lg font-bold hover:bg-white/20 transition-colors text-sm">
+                                Details
+                            </a>
+                            @if (unit.status === 'available') {
+                            <button (click)="openBookingModal(unit)"
+                                class="px-3 py-2 bg-kots-gold text-kots-dark rounded-lg font-bold hover:bg-yellow-500 transition-colors text-sm">
+                                Book Now
+                            </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+            }
+            }
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    @if (showBookingModal) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-gray-900 border border-white/10 rounded-2xl w-full max-w-md p-8 relative">
+            <button (click)="closeBookingModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white">
+                <lucide-icon [img]="X" [size]="24"></lucide-icon>
+            </button>
+            <h2 class="text-2xl font-bold mb-6">Book Request</h2>
+            <div class="mb-6">
+                <h3 class="text-white font-bold mb-1">{{ selectedUnit?.title }}</h3>
+                <p class="text-gray-400 text-sm">{{ selectedUnit?.address }}</p>
+                <div class="mt-2 text-kots-gold font-bold">{{ selectedUnit?.rent_amount |
+                    currency:'INR':'symbol':'1.0-0' }} / month</div>
+            </div>
+
+            <form (ngSubmit)="submitBooking()">
+                <div class="mb-8">
+                    <label class="block text-sm text-gray-400 mb-2">Preferred Move-in Date</label>
+                    <input [(ngModel)]="moveInDate" name="moveInDate" type="date"
+                        class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-kots-gold"
+                        required />
+                </div>
+
+                <button type="submit" [disabled]="submitting"
+                    class="w-full py-3 rounded-lg bg-kots-gold text-kots-dark font-bold hover:bg-yellow-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    {{ submitting ? 'Submitting...' : 'Submit Request' }}
+                </button>
+            </form>
+        </div>
+    </div>
+    }
+</div>

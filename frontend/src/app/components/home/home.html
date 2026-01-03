@@ -1,0 +1,247 @@
+<div class="min-h-screen bg-kots-dark text-white font-sans selection:bg-kots-gold selection:text-black">
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-kots-dark/80 backdrop-blur-lg border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <div class="flex items-center gap-2">
+                    <div class="w-10 h-10 bg-kots-gold rounded-lg flex items-center justify-center">
+                        <span class="text-kots-dark font-bold text-xl">K</span>
+                    </div>
+                    <span class="font-bold text-2xl tracking-tight">KOTS<span class="text-kots-gold">.</span></span>
+                </div>
+
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a routerLink="/properties"
+                        class="text-gray-300 hover:text-white transition-colors duration-200 cursor-pointer">Locations</a>
+                    <a [routerLink]="['/']" fragment="about"
+                        class="text-gray-300 hover:text-white transition-colors duration-200 cursor-pointer">About</a>
+                    <a [routerLink]="['/']" fragment="contact"
+                        class="text-gray-300 hover:text-white transition-colors duration-200 cursor-pointer">Contact</a>
+                    <a routerLink="/login"
+                        class="px-6 py-2 border border-white/20 rounded-full hover:bg-white hover:text-kots-dark transition-all duration-300 font-medium">
+                        Login
+                    </a>
+                </div>
+
+                <button class="md:hidden text-white" (click)="toggleMenu()">
+                    @if (isMenuOpen) {
+                    <lucide-icon [img]="X" [size]="24"></lucide-icon>
+                    } @else {
+                    <lucide-icon [img]="Menu" [size]="24"></lucide-icon>
+                    }
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        @if (isMenuOpen) {
+        <div class="md:hidden bg-kots-dark border-b border-white/10 p-4 space-y-4">
+            <a routerLink="/properties" class="block text-gray-300 hover:text-white">Locations</a>
+            <a [routerLink]="['/']" fragment="about" class="block text-gray-300 hover:text-white">About</a>
+            <a [routerLink]="['/']" fragment="contact" class="block text-gray-300 hover:text-white">Contact</a>
+            <a routerLink="/login"
+                class="block w-full text-center px-6 py-2 bg-kots-gold text-kots-dark rounded-full font-bold">
+                Login
+            </a>
+        </div>
+        }
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="relative h-screen flex items-center justify-center overflow-hidden">
+        <div
+            class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1600607686527-6fb886090705?q=80&w=2000&auto=format&fit=crop')] bg-cover bg-center opacity-40">
+        </div>
+        <div class="absolute inset-0 bg-gradient-to-t from-kots-dark via-kots-dark/50 to-transparent"></div>
+        <div class="absolute top-0 right-0 -mr-20 -mt-20 w-[600px] h-[600px] bg-kots-gold/5 rounded-full blur-3xl">
+        </div>
+        <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-[400px] h-[400px] bg-white/5 rounded-full blur-3xl"></div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1
+                class="text-5xl md:text-7xl font-bold tracking-tight mb-8 bg-gradient-to-r from-white via-kots-gold/50 to-white text-transparent bg-clip-text">
+                Live better,<br />
+                not just somewhere.
+            </h1>
+            <p class="mt-4 max-w-2xl mx-auto text-xl text-slate-400 mb-10">
+                Premium managed living spaces designed for the modern generation. No brokerage, fully furnished, and
+                community-driven.
+            </p>
+
+            <div class="max-w-3xl mx-auto relative group">
+                <div
+                    class="absolute -inset-1 bg-gradient-to-r from-kots-gold/20 to-white/20 rounded-full blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200">
+                </div>
+                <div
+                    class="relative flex items-center bg-kots-dark/80 backdrop-blur-xl rounded-full p-2 border border-white/10 shadow-2xl">
+                    <div class="flex-shrink-0 pl-4 text-slate-400">
+                        <lucide-icon [img]="MapPin" [size]="20"></lucide-icon>
+                    </div>
+                    <input type="text" [(ngModel)]="searchTerm" (keyup.enter)="searchUnits()"
+                        class="flex-grow bg-transparent border-none text-white placeholder-slate-500 px-4 focus:ring-0 focus:outline-none h-12"
+                        placeholder="Where do you want to live? (e.g. Koramangala, Indiranagar)" />
+                    <button (click)="searchUnits()"
+                        class="flex-shrink-0 bg-kots-gold hover:bg-yellow-500 text-kots-dark font-bold py-3 px-8 rounded-full transition-all flex items-center gap-2">
+                        <lucide-icon [img]="Search" [size]="18"></lucide-icon>
+                        <span>Search</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Benefits Grid -->
+    <div class="py-24 bg-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                <div
+                    class="p-8 rounded-2xl bg-white/5 border border-white/5 hover:border-kots-gold/30 transition-colors group">
+                    <div
+                        class="w-14 h-14 bg-kots-gold/10 rounded-xl flex items-center justify-center text-kots-gold mb-6 group-hover:scale-110 transition-transform">
+                        <lucide-icon [img]="Home" [size]="28"></lucide-icon>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Fully Furnished</h3>
+                    <p class="text-slate-400 leading-relaxed">
+                        Move in with just your suitcase. Every apartment comes with premium furniture, appliances, and
+                        decor.
+                    </p>
+                </div>
+                <div
+                    class="p-8 rounded-2xl bg-white/5 border border-white/5 hover:border-kots-gold/30 transition-colors group">
+                    <div
+                        class="w-14 h-14 bg-white/10 rounded-xl flex items-center justify-center text-white mb-6 group-hover:scale-110 transition-transform">
+                        <lucide-icon [img]="Zap" [size]="28"></lucide-icon>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Zero Hassle</h3>
+                    <p class="text-slate-400 leading-relaxed">
+                        Rent covers maintenance, housekeeping, and WiFi. Manage everything through our app.
+                    </p>
+                </div>
+                <div
+                    class="p-8 rounded-2xl bg-white/5 border border-white/5 hover:border-kots-gold/30 transition-colors group">
+                    <div
+                        class="w-14 h-14 bg-white/10 rounded-xl flex items-center justify-center text-white mb-6 group-hover:scale-110 transition-transform">
+                        <lucide-icon [img]="Shield" [size]="28"></lucide-icon>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Tech-Enabled Security</h3>
+                    <p class="text-slate-400 leading-relaxed">
+                        24/7 security with smart locks, CCTV, and verified community members for your peace of mind.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Featured Properties -->
+    <div class="py-24 bg-kots-dark">
+        <div class="max-w-7xl mx-auto px-4 mb-16 flex justify-between items-end">
+            <div>
+            </div>
+            <a routerLink="/properties"
+                class="text-kots-gold hover:text-white transition-colors flex items-center gap-2">
+                View All <lucide-icon [img]="ChevronRight" [size]="16"></lucide-icon>
+            </a>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto px-4">
+            @if (loading) {
+            <div class="col-span-full flex justify-center py-20">
+                <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-kots-gold"></div>
+            </div>
+            } @else if (units.length === 0) {
+            <div class="col-span-full text-center py-20 text-gray-400">
+                <p>No residences found matching your criteria.</p>
+            </div>
+            } @else {
+            @for (unit of units; track unit.id) {
+            <div
+                class="bg-white/5 rounded-2xl overflow-hidden border border-white/10 hover:border-kots-gold/30 transition-all group">
+                <div class="h-64 bg-gray-700 relative overflow-hidden">
+                    <img [src]="'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?q=80&w=800&auto=format&fit=crop&random=' + unit.id"
+                        alt="Room"
+                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                    <div
+                        class="absolute top-4 right-4 bg-kots-dark/80 backdrop-blur px-3 py-1 rounded-full text-xs font-bold border border-white/10 uppercase">
+                        {{ unit.status }}
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center gap-2 text-gray-400 mb-2 text-sm">
+                        <lucide-icon [img]="MapPin" [size]="14"></lucide-icon>
+                        <span>Tower {{ unit.tower_id }}, Unit {{ unit.unit_number }}</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">KOTS Signature Suite {{ unit.unit_number }}</h3>
+                    <div class="flex gap-4 mb-6">
+                        <div
+                            class="flex items-center gap-1 text-sm bg-white/5 px-3 py-1 rounded-full border border-white/5">
+                            <lucide-icon [img]="BedDouble" [size]="12"></lucide-icon> {{ unit.bedrooms }} Bed
+                        </div>
+                        <div
+                            class="flex items-center gap-1 text-sm bg-white/5 px-3 py-1 rounded-full border border-white/5">
+                            <lucide-icon [img]="Bath" [size]="12"></lucide-icon> {{ unit.bathrooms }} Bath
+                        </div>
+                        <div
+                            class="flex items-center gap-1 text-sm bg-white/5 px-3 py-1 rounded-full border border-white/5">
+                            <lucide-icon [img]="Ruler" [size]="12"></lucide-icon> {{ unit.size_sqft }} sqft
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center pt-4 border-t border-white/10">
+                        <div>
+                            <span class="text-2xl font-bold text-kots-gold">{{ unit.rent_amount | currency:'INR'
+                                }}</span>
+                            <span class="text-gray-500 text-sm">/month</span>
+                        </div>
+                        <a [routerLink]="['/properties', unit.id]"
+                            class="px-4 py-2 bg-white text-kots-dark rounded-lg font-bold hover:bg-kots-gold transition-colors inline-block text-center decoration-0">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+            }
+            }
+        </div>
+    </div>
+    <!-- About Section -->
+    <div id="about" class="py-24 bg-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl mx-auto text-center">
+                <h2 class="text-3xl font-bold mb-6">About KOTS</h2>
+                <p class="text-gray-400 leading-relaxed text-lg">
+                    We are redefining urban living with premium, technology-enabled managed residences.
+                    Our mission is to provide a seamless rental experience where community, comfort, and convenience
+                    come
+                    together.
+                    Say goodbye to brokerage, hidden charges, and landlord hassles. Welcome to the future of living.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Section -->
+    <div id="contact" class="py-24 bg-kots-dark border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-3xl font-bold mb-8">Get in Touch</h2>
+            <div class="flex flex-col md:flex-row justify-center gap-8 md:gap-16">
+                <div class="flex items-center gap-3 justify-center">
+                    <div class="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center text-kots-gold">
+                        <lucide-icon name="phone" [size]="20"></lucide-icon>
+                    </div>
+                    <span class="text-gray-300">+91 80 1234 5678</span>
+                </div>
+                <div class="flex items-center gap-3 justify-center">
+                    <div class="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center text-kots-gold">
+                        <lucide-icon name="mail" [size]="20"></lucide-icon>
+                    </div>
+                    <span class="text-gray-300">hello@kots.com</span>
+                </div>
+                <div class="flex items-center gap-3 justify-center">
+                    <div class="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center text-kots-gold">
+                        <lucide-icon name="map-pin" [size]="20"></lucide-icon>
+                    </div>
+                    <span class="text-gray-300">Indiranagar, Bangalore</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
